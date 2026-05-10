@@ -1,0 +1,47 @@
+# Dependencies
+node_modules
+.pnpm-store
+
+# Build output
+dist
+build
+.tsbuildinfo
+*.tsbuildinfo
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode
+.idea
+*.swp
+*.swo
+
+# Expo
+apps/mobile/.expo
+apps/mobile/.expo-shared
+apps/mobile/dist
+apps/mobile/web-build
+apps/mobile/ios
+apps/mobile/android
+
+# Vite
+apps/admin/dist
+
+# Prisma
+packages/database/prisma/migrations/migration_lock.toml.local
+
+# Test coverage
+coverage
+.nyc_output

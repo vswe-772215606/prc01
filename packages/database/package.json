@@ -1,0 +1,16 @@
+{
+  "name": "@car-market/database",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "generate": "echo 'TODO: prisma generate' && exit 0",
+    "migrate:dev": "echo 'TODO: prisma migrate dev' && exit 0",
+    "migrate:deploy": "echo 'TODO: prisma migrate deploy' && exit 0",
+    "studio": "echo 'TODO: prisma studio' && exit 0",
+    "seed": "echo 'TODO: tsx prisma/seed.ts' && exit 0",
+    "build": "echo 'TODO: tsc' && exit 0"
+  }
+}

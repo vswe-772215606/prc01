@@ -1,0 +1,15 @@
+{
+  "name": "admin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "echo 'TODO: scaffold Vite + Vue app in next session — vite, vue, vue-router, pinia, tailwind, shadcn-vue, tanstack/vue-query, tanstack/vue-table' && exit 0",
+    "build": "echo 'TODO: vue-tsc && vite build' && exit 0",
+    "preview": "echo 'TODO: vite preview' && exit 0",
+    "test": "echo 'TODO: vitest' && exit 0"
+  },
+  "dependencies": {
+    "@car-market/shared": "workspace:*"
+  }
+}

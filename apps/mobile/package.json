@@ -1,0 +1,15 @@
+{
+  "name": "mobile",
+  "version": "0.0.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "echo 'TODO: scaffold Expo app in next session — run create-expo-app then expo start' && exit 0",
+    "android": "echo 'TODO: expo run:android' && exit 0",
+    "ios": "echo 'TODO: expo run:ios (requires macOS or EAS)' && exit 0",
+    "test": "echo 'TODO: jest-expo' && exit 0"
+  },
+  "dependencies": {
+    "@car-market/shared": "workspace:*"
+  }
+}
