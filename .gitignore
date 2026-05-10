@@ -41,6 +41,7 @@ apps/admin/dist
 
 # Prisma
 packages/database/prisma/migrations/migration_lock.toml.local
+packages/database/generated
 
 # Test coverage
 coverage

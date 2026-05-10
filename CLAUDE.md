@@ -58,6 +58,36 @@ pnpm -r build                   # build everything
 - Money is stored as integer **tiyin** (1/100 UZS) to avoid float drift.
 - User-facing strings are **Uzbek**. Code, comments, commit messages, and this file are English.
 
+## Database
+
+- The schema and migrations live in `packages/database`. Everything else imports the
+  Prisma client and types via `import { prisma, ... } from "@car-market/database"`.
+  **Never import `@prisma/client` directly** from an app — the singleton in
+  `packages/database/src/client.ts` is the only sanctioned entry point.
+- Prisma client is generated to `packages/database/generated/client` (gitignored).
+  After pulling schema changes, run `pnpm -F @car-market/database generate`.
+- Local setup: see `packages/database/README.md`. The dev role needs `CREATEDB`
+  (Prisma's `migrate dev` uses a shadow DB). `migrate deploy` in CI/prod does not.
+- Money columns (`Group.hourlyRate`, `Booking.amount`) are `BigInt` (tiyin, 1/100
+  UZS). The API converts to/from UZS at the boundary; services work in tiyin.
+- **Composite index `Booking_cell_window_idx` on `(cellId, startTime, endTime)`
+  is non-negotiable** — it backs every availability check. Do not drop it.
+
+### Booking status state machine
+
+Allowed transitions (anything else is a bug):
+
+```
+PENDING_PAYMENT ──► PAID                  (payment webhook success)
+PENDING_PAYMENT ──► CANCELLED_NO_REFUND   (10-min TTL cron)
+PAID            ──► CANCELLATION_PENDING  (client cancels)
+PAID            ──► COMPLETED             (cron, endTime < now())
+CANCELLATION_PENDING ──► CANCELLED_REFUNDED   (refund webhook success)
+CANCELLATION_PENDING stays put on refund failure (admin review).
+```
+
+`COMPLETED`, `CANCELLED_REFUNDED`, `CANCELLED_NO_REFUND` are terminal.
+
 ## Architectural rules
 
 - **Booking writes go through `BookingService.create` / `extend` / `cancel`.** Never write to the `Booking` table from a controller, a script, or another service.

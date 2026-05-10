@@ -1,12 +1,116 @@
-// Placeholder. The full schema (Market, Group, Cell, User, Car, Booking, Payment,
-// PushToken, etc.) is defined in the dedicated database session. Do not edit
-// without first reviewing the plan and CLAUDE.md.
+// Source of truth for the car-market data model.
+// Do not edit without reviewing CLAUDE.md and apps/backend/src/modules/booking/availability.md.
 
 generator client {
   provider = "prisma-client-js"
+  output   = "../generated/client"
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+enum CarType {
+  SEDAN
+  TRUCK
+  SUV
+}
+
+enum BookingStatus {
+  PENDING_PAYMENT
+  PAID
+  CANCELLATION_PENDING
+  CANCELLED_REFUNDED
+  CANCELLED_NO_REFUND
+  COMPLETED
+}
+
+model Market {
+  id        Int      @id @default(autoincrement())
+  name      String
+  createdAt DateTime @default(now())
+
+  groups Group[]
+}
+
+model Group {
+  id         Int      @id @default(autoincrement())
+  marketId   Int
+  name       String
+  /// hourly rate in tiyin (1/100 UZS). Always integer; never parseFloat.
+  hourlyRate BigInt
+  carType    CarType
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  market Market @relation(fields: [marketId], references: [id])
+  cells  Cell[]
+
+  @@unique([marketId, name])
+  @@index([marketId])
+}
+
+model Cell {
+  id        Int      @id @default(autoincrement())
+  groupId   Int
+  number    String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  group    Group     @relation(fields: [groupId], references: [id])
+  bookings Booking[]
+
+  @@unique([groupId, number])
+}
+
+model Client {
+  id           Int      @id @default(autoincrement())
+  phone        String   @unique
+  passwordHash String
+  fullName     String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  cars     Car[]
+  bookings Booking[]
+}
+
+model Car {
+  id          Int      @id @default(autoincrement())
+  clientId    Int
+  plateNumber String   @unique
+  type        CarType
+  createdAt   DateTime @default(now())
+
+  client   Client    @relation(fields: [clientId], references: [id])
+  bookings Booking[]
+
+  @@index([clientId])
+}
+
+model Booking {
+  id                   Int           @id @default(autoincrement())
+  clientId             Int
+  carId                Int
+  cellId               Int
+  startTime            DateTime
+  endTime              DateTime
+  /// amount in tiyin (1/100 UZS).
+  amount               BigInt
+  status               BookingStatus
+  paymentProvider      String?
+  paymentTransactionId String?
+  refundTransactionId  String?
+  cancelledAt          DateTime?
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  client Client @relation(fields: [clientId], references: [id])
+  car    Car    @relation(fields: [carId], references: [id])
+  cell   Cell   @relation(fields: [cellId], references: [id])
+
+  @@index([cellId, startTime, endTime], name: "Booking_cell_window_idx")
+  @@index([clientId])
 }
